@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="user-layout">
+  <nav class="user-navbar">
+    <div class="navbar-brand">
+      <span class="logo-icon-sm">🏛️</span>
+      <span>Municipalidad <strong>Yau</strong></span>
+    </div>
+    <div class="navbar-links">
+      <a href="{{ url_for('ciudadano_dashboard') }}" class="nav-link {% if request.endpoint=='ciudadano_dashboard' %}active{% endif %}">🏠 Inicio</a>
+      <a href="{{ url_for('ciudadano_tramites') }}" class="nav-link {% if request.endpoint in ['ciudadano_tramites','ciudadano_detalle_tramite'] %}active{% endif %}">📋 Mis Trámites</a>
+      <a href="{{ url_for('ciudadano_mis_documentos') }}" class="nav-link {% if request.endpoint=='ciudadano_mis_documentos' %}active{% endif %}">📎 Mis Documentos</a>
+      <a href="{{ url_for('nuevo_tramite') }}" class="nav-link {% if request.endpoint=='nuevo_tramite' %}active{% endif %}">➕ Nuevo Trámite</a>
+      <a href="{{ url_for('ciudadano_notificaciones') }}" class="nav-link notif-link {% if request.endpoint=='ciudadano_notificaciones' %}active{% endif %}">
+        🔔 Notificaciones
+        {% if notifs_no_leidas > 0 %}<span class="notif-badge">{{ notifs_no_leidas }}</span>{% endif %}
+      </a>
+    </div>
+    <div class="navbar-user">
+      <span>{{ current_user.nombres }}</span>
+      <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline">Salir</a>
+    </div>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="{{ url_for('ciudadano_dashboard') }}" class="mobile-link">🏠 Inicio</a>
+    <a href="{{ url_for('ciudadano_tramites') }}" class="mobile-link">📋 Mis Trámites</a>
+    <a href="{{ url_for('ciudadano_mis_documentos') }}" class="mobile-link">📎 Mis Documentos</a>
+    <a href="{{ url_for('nuevo_tramite') }}" class="mobile-link">➕ Nuevo Trámite</a>
+    <a href="{{ url_for('ciudadano_notificaciones') }}" class="mobile-link">🔔 Notificaciones {% if notifs_no_leidas > 0 %}<span class="notif-badge">{{ notifs_no_leidas }}</span>{% endif %}</a>
+    <a href="{{ url_for('logout') }}" class="mobile-link">🚪 Cerrar sesión</a>
+  </div>
+
+  <main class="user-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="user-footer">
+    <p>Municipalidad Provincial de Yau &copy; 2024 — Sistema de Trámites con IA + Gestión Documental</p>
+  </footer>
+</div>
+{% endblock %}

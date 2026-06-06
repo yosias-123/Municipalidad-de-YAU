@@ -1,0 +1,60 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Ciudadanos - Admin{% endblock %}
+{% block page_title %}👥 Gestión de Ciudadanos{% endblock %}
+{% block content %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>Ciudadanos registrados ({{ usuarios|length }})</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Ciudadano</th>
+                    <th>DNI</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                    <th>Trámites</th>
+                    <th>Registro</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td>
+                        <div class="cell-user">
+                            <div class="mini-avatar">{{ u.nombres[0] }}</div>
+                            {{ u.nombre_completo }}
+                        </div>
+                    </td>
+                    <td>{{ u.dni }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.telefono or '-' }}</td>
+                    <td><span class="badge-count">{{ u.tramites|length }}</span></td>
+                    <td>{{ u.fecha_registro|fecha_corta }}</td>
+                    <td>
+                        {% if u.activo %}
+                        <span class="badge-estado badge-aprobado">Activo</span>
+                        {% else %}
+                        <span class="badge-estado badge-rechazado">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_toggle_usuario', usuario_id=u.id) }}" style="display:inline">
+                            <button type="submit" class="btn btn-sm {% if u.activo %}btn-warning{% else %}btn-success{% endif %}">
+                                {% if u.activo %}Desactivar{% else %}Activar{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="empty-state">No hay ciudadanos registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

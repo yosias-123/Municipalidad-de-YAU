@@ -1,0 +1,37 @@
+{% extends 'user/base_user.html' %}
+{% block title %}Notificaciones{% endblock %}
+{% block content %}
+
+<div class="page-header-row">
+    <h2>🔔 Mis Notificaciones</h2>
+</div>
+
+{% if notificaciones %}
+<div class="notif-list">
+    {% for n in notificaciones %}
+    <div class="notif-item notif-{{ n.tipo }} {% if n.leida %}notif-leida{% endif %}">
+        <div class="notif-icon">
+            {% if n.tipo == 'success' %}✅
+            {% elif n.tipo == 'warning' %}⚠️
+            {% elif n.tipo == 'danger' %}❌
+            {% else %}ℹ️{% endif %}
+        </div>
+        <div class="notif-body">
+            <div class="notif-title">{{ n.titulo }}</div>
+            <div class="notif-msg">{{ n.mensaje }}</div>
+            <div class="notif-date">{{ n.fecha|fecha_format }}</div>
+        </div>
+        {% if n.tramite_id %}
+        <a href="{{ url_for('ciudadano_detalle_tramite', tramite_id=n.tramite_id) }}" class="btn btn-sm btn-outline">Ver trámite</a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state-card">
+    <div style="font-size:3rem">🔕</div>
+    <p>No tienes notificaciones aún.</p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends 'user/base_user.html' %}
+{% block title %}Detalle {{ tramite.codigo }}{% endblock %}
+{% block content %}
+
+<div class="page-header-row">
+  <h2>📄 {{ tramite.codigo }}</h2>
+  <a href="{{ url_for('ciudadano_tramites') }}" class="btn btn-outline">← Volver</a>
+</div>
+
+<div class="detail-grid">
+  <!-- Izquierda -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <h3>Información del Trámite</h3>
+        <span class="badge-estado badge-{{ tramite.estado|lower|replace(' ','-') }}">{{ tramite.estado }}</span>
+      </div>
+      <div class="detail-body">
+        <div class="detail-row"><span class="detail-label">Código</span><code>{{ tramite.codigo }}</code></div>
+        <div class="detail-row"><span class="detail-label">Tipo de trámite</span><span>{{ tramite.tipo.nombre }}</span></div>
+        <div class="detail-row"><span class="detail-label">Área responsable</span><span>{{ tramite.tipo.area_responsable }}</span></div>
+        <div class="detail-row"><span class="detail-label">Estado</span><span class="badge-estado badge-{{ tramite.estado|lower|replace(' ','-') }}">{{ tramite.estado }}</span></div>
+        <div class="detail-row">
+          <span class="detail-label">Prioridad (IA)</span>
+          <span class="badge-prioridad badge-{{ tramite.prioridad|lower }}">🤖 {{ tramite.prioridad }} ({{ tramite.confianza_ml }}%)</span>
+        </div>
+        <div class="detail-row"><span class="detail-label">Nivel de urgencia</span><span>{{ tramite.nivel_urgencia }}/5</span></div>
+        <div class="detail-row"><span class="detail-label">Fecha de registro</span><span>{{ tramite.fecha_creacion|fecha_format }}</span></div>
+        <div class="detail-row"><span class="detail-label">Última actualización</span><span>{{ tramite.fecha_actualizacion|fecha_format }}</span></div>
+        {% if tramite.fecha_resolucion %}
+        <div class="detail-row"><span class="detail-label">Fecha de resolución</span><span>{{ tramite.fecha_resolucion|fecha_format }}</span></div>
+        {% endif %}
+        <div class="detail-section">
+          <span class="detail-label">Mi descripción</span>
+          <p class="description-box">{{ tramite.descripcion }}</p>
+        </div>
+        {% if tramite.observacion_admin %}
+        <div class="detail-section">
+          <span class="detail-label">Observación municipal</span>
+          <p class="description-box obs-box">{{ tramite.observacion_admin }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ═══ GESTIÓN DOCUMENTAL CIUDADANO ═══ -->
+    <div class="card" style="margin-top:1rem">
+      <div class="card-header">
+        <h3>📎 Mis Documentos ({{ tramite.documentos|length }})</h3>
+        {% if tramite.estado == 'Recibido' %}
+        <button class="btn btn-sm btn-primary" onclick="toggleSubida()">+ Agregar</button>
+        {% endif %}
+      </div>
+
+      <!-- Formulario subida adicional -->
+      {% if tramite.estado == 'Recibido' %}
+      <div id="subidaExtra" style="display:none;padding:1rem;border-bottom:1px solid var(--gray-200);background:var(--gray-50)">
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('ciudadano_subir_documento', tramite_id=tramite.id) }}">
+          <label class="form-label">Selecciona archivos adicionales</label>
+          <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.4rem">
+            <input type="file" name="documentos[]" multiple accept=".pdf,.docx,.doc,.jpg,.jpeg,.png" class="form-input" style="flex:1">
+            <button type="submit" class="btn btn-primary btn-sm">Subir</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleSubida()">Cancelar</button>
+          </div>
+          <p style="font-size:.78rem;color:var(--gray-500);margin-top:.3rem">PDF, DOCX, JPG, JPEG, PNG · Máx. 10 MB</p>
+        </form>
+      </div>
+      {% endif %}
+
+      <!-- Lista de documentos -->
+      {% if tramite.documentos %}
+      <div class="doc-gestion-list">
+        {% for doc in tramite.documentos %}
+        <div class="doc-gestion-item">
+          <div class="doc-gestion-left">
+            <span class="doc-icon-lg">{{ doc.icono }}</span>
+            <div>
+              <div class="doc-nombre">{{ doc.nombre_original }}</div>
+              <div class="doc-meta">
+                <span class="doc-type-badge dt-{{ doc.tipo_archivo }}">{{ doc.tipo_archivo|upper }}</span>
+                <span>{{ doc.tamano_archivo|bytes_legibles }}</span>
+                <span>{{ doc.fecha_subida|fecha_corta }}</span>
+              </div>
+              {% if doc.observacion %}
+              <div class="doc-obs-note">💬 Observación: {{ doc.observacion }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="doc-gestion-right">
+            <span class="badge-doc-estado bde-{{ doc.estado_documento|lower }}">{{ doc.estado_documento }}</span>
+            <div style="display:flex;gap:.3rem;margin-top:.4rem;flex-wrap:wrap">
+              <!-- Descargar -->
+              {% if not doc.simulado %}
+              <a href="{{ url_for('ciudadano_descargar_documento', doc_id=doc.id) }}" class="btn btn-sm btn-outline">⬇️ Descargar</a>
+              {% endif %}
+              <!-- Reemplazar (solo si Recibido) -->
+              {% if tramite.estado == 'Recibido' %}
+              <button class="btn btn-sm btn-outline" onclick="abrirReemplazo({{ doc.id }}, '{{ doc.nombre_original }}')">🔄 Reemplazar</button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:2rem">Sin documentos adjuntos.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Derecha: historial -->
+  <div>
+    <div class="card">
+      <div class="card-header"><h3>📅 Seguimiento del Trámite</h3></div>
+      <div class="timeline">
+        {% for h in historial %}
+        <div class="timeline-item">
+          <div class="timeline-dot dot-{{ h.estado_nuevo|lower|replace(' ','-') }}"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">{% if h.estado_anterior %}{{ h.estado_anterior }} → {% endif %}<strong>{{ h.estado_nuevo }}</strong></div>
+            {% if h.observacion %}<p class="timeline-note">{{ h.observacion }}</p>{% endif %}
+            <span class="timeline-date">{{ h.fecha|fecha_format }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Leyenda estados documento -->
+    <div class="card" style="margin-top:1rem">
+      <div class="card-header"><h4>📎 Estados de documentos</h4></div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:.4rem;font-size:.82rem">
+          <span><span class="badge-doc-estado bde-pendiente">Pendiente</span> En espera de revisión</span>
+          <span><span class="badge-doc-estado bde-aprobado">Aprobado</span> Documento validado</span>
+          <span><span class="badge-doc-estado bde-observado">Observado</span> Requiere corrección</span>
+          <span><span class="badge-doc-estado bde-rechazado">Rechazado</span> No aceptado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal reemplazar documento -->
+<div class="modal-overlay" id="modalReemplazo" style="display:none" onclick="cerrarModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>🔄 Reemplazar Documento</h3>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--gray-600);margin-bottom:1rem" id="reemplazoNombre"></p>
+      <form method="POST" enctype="multipart/form-data" id="formReemplazo">
+        <div class="form-group">
+          <label class="form-label">Nuevo archivo</label>
+          <input type="file" name="nuevo_documento" class="form-input" accept=".pdf,.docx,.doc,.jpg,.jpeg,.png" required>
+          <p style="font-size:.78rem;color:var(--gray-500);margin-top:.3rem">PDF, DOCX, JPG, JPEG, PNG · Máx. 10 MB</p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Reemplazar</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function toggleSubida() {
+  const div = document.getElementById('subidaExtra');
+  div.style.display = div.style.display === 'none' ? 'block' : 'none';
+}
+function abrirReemplazo(docId, nombre) {
+  document.getElementById('reemplazoNombre').textContent = '📄 ' + nombre;
+  document.getElementById('formReemplazo').action = '/ciudadano/documento/' + docId + '/reemplazar';
+  document.getElementById('modalReemplazo').style.display = 'flex';
+}
+function cerrarModal() {
+  document.getElementById('modalReemplazo').style.display = 'none';
+}
+</script>
+{% endblock %}

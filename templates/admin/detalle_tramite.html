@@ -1,0 +1,220 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Detalle Trámite {{ tramite.codigo }}{% endblock %}
+{% block page_title %}🔍 Detalle del Trámite{% endblock %}
+{% block content %}
+
+<div class="detail-grid">
+  <!-- Columna izquierda -->
+  <div>
+    <!-- Info general -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📄 {{ tramite.codigo }}</h3>
+        <span class="badge-prioridad badge-{{ tramite.prioridad|lower }}">🤖 {{ tramite.prioridad }} prioridad</span>
+      </div>
+      <div class="detail-body">
+        <div class="detail-row"><span class="detail-label">Estado actual</span><span class="badge-estado badge-{{ tramite.estado|lower|replace(' ','-') }}">{{ tramite.estado }}</span></div>
+        <div class="detail-row"><span class="detail-label">Tipo de trámite</span><span>{{ tramite.tipo.nombre }}</span></div>
+        <div class="detail-row"><span class="detail-label">Área responsable</span><span>{{ tramite.tipo.area_responsable }}</span></div>
+        <div class="detail-row"><span class="detail-label">Ciudadano</span><span>{{ tramite.solicitante.nombre_completo }}</span></div>
+        <div class="detail-row"><span class="detail-label">DNI</span><span>{{ tramite.solicitante.dni }}</span></div>
+        <div class="detail-row"><span class="detail-label">Email</span><span>{{ tramite.solicitante.email }}</span></div>
+        <div class="detail-row"><span class="detail-label">Nivel de urgencia</span><span>{{ tramite.nivel_urgencia }}/5</span></div>
+        <div class="detail-row"><span class="detail-label">Confianza ML</span><span>{{ tramite.confianza_ml }}%</span></div>
+        <div class="detail-row"><span class="detail-label">Fecha de registro</span><span>{{ tramite.fecha_creacion|fecha_format }}</span></div>
+        <div class="detail-row"><span class="detail-label">Última actualización</span><span>{{ tramite.fecha_actualizacion|fecha_format }}</span></div>
+        {% if tramite.fecha_resolucion %}
+        <div class="detail-row"><span class="detail-label">Fecha de resolución</span><span>{{ tramite.fecha_resolucion|fecha_format }}</span></div>
+        {% endif %}
+        <div class="detail-section">
+          <span class="detail-label">Descripción del ciudadano</span>
+          <p class="description-box">{{ tramite.descripcion }}</p>
+        </div>
+        {% if tramite.observacion_admin %}
+        <div class="detail-section">
+          <span class="detail-label">Observación del administrador</span>
+          <p class="description-box obs-box">{{ tramite.observacion_admin }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ═══ GESTIÓN DOCUMENTAL ═══ -->
+    <div class="card" style="margin-top:1rem">
+      <div class="card-header">
+        <h3>📎 Documentos Adjuntos ({{ tramite.documentos|length }})</h3>
+        <div style="display:flex;gap:.4rem;align-items:center">
+          {% set pend = tramite.documentos|selectattr('estado_documento','eq','Pendiente')|list|length %}
+          {% if pend > 0 %}<span class="badge-count" style="background:#fef3c7;color:#d97706">{{ pend }} pendiente(s)</span>{% endif %}
+          <a href="{{ url_for('admin_documentos') }}?tramite={{ tramite.codigo }}" class="btn btn-sm btn-outline">Ver en panel</a>
+        </div>
+      </div>
+
+      {% if tramite.documentos %}
+      <div class="doc-gestion-list">
+        {% for doc in tramite.documentos %}
+        <div class="doc-gestion-item">
+          <div class="doc-gestion-left">
+            <span class="doc-icon-lg">{{ doc.icono }}</span>
+            <div>
+              <div class="doc-nombre">{{ doc.nombre_original }}</div>
+              <div class="doc-meta">
+                <span class="doc-type-badge dt-{{ doc.tipo_archivo }}">{{ doc.tipo_archivo|upper }}</span>
+                <span>{{ doc.tamano_archivo|bytes_legibles }}</span>
+                <span>{{ doc.fecha_subida|fecha_corta }}</span>
+                {% if doc.simulado %}<span class="doc-sim-tag">Simulado</span>{% endif %}
+              </div>
+              {% if doc.observacion %}
+              <div class="doc-obs-note">💬 {{ doc.observacion }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="doc-gestion-right">
+            <span class="badge-doc-estado bde-{{ doc.estado_documento|lower }}">{{ doc.estado_documento }}</span>
+            <div style="display:flex;gap:.3rem;margin-top:.4rem;flex-wrap:wrap">
+              <!-- Preview -->
+              {% if not doc.simulado and (doc.es_imagen or doc.es_pdf) %}
+              <button class="btn btn-sm btn-outline" onclick="abrirPreview({{ doc.id }}, '{{ doc.nombre_original }}', {{ 'true' if doc.es_imagen else 'false' }})" title="Vista previa">👁️</button>
+              {% endif %}
+              <!-- Descargar -->
+              {% if not doc.simulado %}
+              <a href="{{ url_for('admin_descargar_documento', doc_id=doc.id) }}" class="btn btn-sm btn-outline" title="Descargar">⬇️</a>
+              {% endif %}
+              <!-- Revisar -->
+              <button class="btn btn-sm btn-primary" onclick="abrirRevision({{ doc.id }}, '{{ doc.nombre_original }}')">✏️</button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:2rem">Sin documentos adjuntos.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Columna derecha -->
+  <div>
+    <!-- ML Card -->
+    <div class="card ml-card">
+      <div class="card-header"><h3>🤖 Análisis de Machine Learning</h3></div>
+      <div class="detail-body">
+        <div class="ml-result">
+          <div class="ml-priority badge-{{ tramite.prioridad|lower }}">{{ tramite.prioridad }}</div>
+          <div class="ml-desc">Confianza: {{ tramite.confianza_ml }}%</div>
+        </div>
+        <p class="ml-explanation">El modelo Random Forest evaluó tipo, tiempo, documentos, historial de retrasos, urgencia y área responsable.</p>
+      </div>
+    </div>
+
+    <!-- Actualizar estado -->
+    <div class="card" style="margin-top:1rem">
+      <div class="card-header"><h3>✏️ Actualizar Estado del Trámite</h3></div>
+      <form method="POST" action="{{ url_for('admin_actualizar_tramite', tramite_id=tramite.id) }}">
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Nuevo estado</label>
+            <select name="estado" class="form-input" required>
+              {% for e in ['Recibido','En revisión','Observado','Aprobado','Rechazado'] %}
+              <option value="{{ e }}" {% if tramite.estado == e %}selected{% endif %}>{{ e }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Observación (opcional)</label>
+            <textarea name="observacion" class="form-input" rows="3" placeholder="Agrega una nota...">{{ tramite.observacion_admin or '' }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Guardar cambio</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Historial -->
+    <div class="card" style="margin-top:1rem">
+      <div class="card-header"><h3>📅 Historial de Estados</h3></div>
+      <div class="timeline">
+        {% for h in historial %}
+        <div class="timeline-item">
+          <div class="timeline-dot dot-{{ h.estado_nuevo|lower|replace(' ','-') }}"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">{% if h.estado_anterior %}{{ h.estado_anterior }} → {% endif %}<strong>{{ h.estado_nuevo }}</strong></div>
+            {% if h.observacion %}<p class="timeline-note">{{ h.observacion }}</p>{% endif %}
+            <span class="timeline-date">{{ h.fecha|fecha_format }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:1rem">
+  <a href="{{ url_for('admin_tramites') }}" class="btn btn-outline">← Volver a la lista</a>
+</div>
+
+<!-- Modal Revisión -->
+<div class="modal-overlay" id="modalRevision" style="display:none" onclick="cerrarModal('modalRevision')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>✏️ Revisar Documento</h3>
+      <button class="modal-close" onclick="cerrarModal('modalRevision')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:1rem;color:var(--gray-600);font-weight:500" id="modalDocNombre"></p>
+      <form method="POST" id="formRevision">
+        <div class="form-group">
+          <label class="form-label">Acción</label>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <label class="radio-btn-label"><input type="radio" name="accion" value="Aprobado" required><span class="radio-btn rb-green">✅ Aprobar</span></label>
+            <label class="radio-btn-label"><input type="radio" name="accion" value="Observado"><span class="radio-btn rb-yellow">⚠️ Observar</span></label>
+            <label class="radio-btn-label"><input type="radio" name="accion" value="Rechazado"><span class="radio-btn rb-red">❌ Rechazar</span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observación</label>
+          <textarea name="observacion" class="form-input" rows="3" placeholder="Motivo o instrucción al ciudadano..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Guardar revisión</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Preview -->
+<div class="modal-overlay" id="modalPreview" style="display:none" onclick="cerrarModal('modalPreview')">
+  <div class="modal-box modal-lg" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="previewTitulo">Vista previa</h3>
+      <button class="modal-close" onclick="cerrarModal('modalPreview')">✕</button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div id="previewContainer" style="min-height:400px;display:flex;align-items:center;justify-content:center"></div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function abrirRevision(docId, nombre) {
+  document.getElementById('modalDocNombre').textContent = '📄 ' + nombre;
+  document.getElementById('formRevision').action = '/admin/documento/' + docId + '/revisar';
+  document.querySelectorAll('#formRevision input[type=radio]').forEach(r => r.checked = false);
+  document.querySelector('#formRevision textarea').value = '';
+  document.getElementById('modalRevision').style.display = 'flex';
+}
+function abrirPreview(docId, nombre, esImagen) {
+  document.getElementById('previewTitulo').textContent = '👁️ ' + nombre;
+  const container = document.getElementById('previewContainer');
+  const url = '/admin/documento/' + docId + '/preview';
+  container.innerHTML = esImagen
+    ? '<img src="' + url + '" style="max-width:100%;max-height:70vh;object-fit:contain;padding:1rem">'
+    : '<iframe src="' + url + '" style="width:100%;height:70vh;border:none"></iframe>';
+  document.getElementById('modalPreview').style.display = 'flex';
+}
+function cerrarModal(id) {
+  document.getElementById(id).style.display = 'none';
+  if (id === 'modalPreview') document.getElementById('previewContainer').innerHTML = '';
+}
+</script>
+{% endblock %}

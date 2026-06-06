@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🏛️</div>
+      <div class="sidebar-brand">
+        <span class="brand-name">Municipalidad</span>
+        <span class="brand-sub">Provincial de Yau</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('admin_dashboard') }}" class="nav-item {% if request.endpoint=='admin_dashboard' %}active{% endif %}">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="{{ url_for('admin_tramites') }}" class="nav-item {% if request.endpoint in ['admin_tramites','admin_detalle_tramite'] %}active{% endif %}">
+        <span class="nav-icon">📋</span> Trámites
+      </a>
+      <a href="{{ url_for('admin_documentos') }}" class="nav-item {% if request.endpoint=='admin_documentos' %}active{% endif %}">
+        <span class="nav-icon">📎</span> Documentos
+        {% set pend = pending_docs_count if pending_docs_count is defined else 0 %}
+      </a>
+      <a href="{{ url_for('admin_usuarios') }}" class="nav-item {% if request.endpoint=='admin_usuarios' %}active{% endif %}">
+        <span class="nav-icon">👥</span> Ciudadanos
+      </a>
+      <a href="{{ url_for('admin_reportes') }}" class="nav-item {% if request.endpoint=='admin_reportes' %}active{% endif %}">
+        <span class="nav-icon">📈</span> Reportes
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar">{{ current_user.nombres[0] }}{{ current_user.apellidos[0] }}</div>
+        <div class="user-info">
+          <span class="user-name">{{ current_user.nombres }}</span>
+          <span class="user-role">Administrador</span>
+        </div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="btn-logout">🚪 Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title">{% block page_title %}Panel Administrativo{% endblock %}</div>
+      <div class="topbar-right">
+        <span class="badge-admin">🛡️ Administrador</span>
+      </div>
+    </div>
+    <div class="content-body">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

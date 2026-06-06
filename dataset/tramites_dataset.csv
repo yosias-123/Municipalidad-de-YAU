@@ -1,0 +1,51 @@
+id,tipo_tramite,tiempo_estimado_dias,cantidad_documentos,historial_retrasos,nivel_urgencia,cantidad_observaciones,area_responsable,prioridad
+1,Licencia de Construcción,30,8,2,3,1,Obras,Alta
+2,Certificado de Residencia,3,2,0,1,0,Registro Civil,Baja
+3,Permiso de Funcionamiento,15,6,1,2,2,Comercio,Media
+4,Licencia de Construcción,45,10,4,5,3,Obras,Alta
+5,Certificado de Matrimonio,5,3,0,1,0,Registro Civil,Baja
+6,Permiso de Funcionamiento,20,7,2,4,2,Comercio,Alta
+7,Regularización de Propiedad,60,12,5,5,4,Catastro,Alta
+8,Certificado de Residencia,2,1,0,1,0,Registro Civil,Baja
+9,Licencia de Demolición,25,8,1,3,1,Obras,Media
+10,Permiso de Espectáculo,10,4,0,2,1,Comercio,Media
+11,Regularización de Propiedad,90,15,6,5,5,Catastro,Alta
+12,Certificado de No Adeudo,7,3,1,2,0,Rentas,Media
+13,Licencia de Construcción,35,9,3,4,2,Obras,Alta
+14,Certificado de Residencia,2,1,0,1,0,Registro Civil,Baja
+15,Permiso de Funcionamiento,12,5,0,2,1,Comercio,Baja
+16,Regularización de Propiedad,50,11,3,4,3,Catastro,Alta
+17,Certificado de Matrimonio,4,2,0,1,0,Registro Civil,Baja
+18,Licencia de Demolición,20,7,2,3,1,Obras,Media
+19,Permiso de Espectáculo,8,3,0,2,0,Comercio,Baja
+20,Certificado de No Adeudo,5,2,0,1,0,Rentas,Baja
+21,Licencia de Construcción,40,10,4,5,3,Obras,Alta
+22,Permiso de Funcionamiento,18,6,1,3,1,Comercio,Media
+23,Regularización de Propiedad,70,13,5,5,4,Catastro,Alta
+24,Certificado de Residencia,3,2,0,1,0,Registro Civil,Baja
+25,Licencia de Demolición,30,9,3,4,2,Obras,Alta
+26,Certificado de No Adeudo,10,4,2,3,1,Rentas,Media
+27,Permiso de Espectáculo,15,5,1,3,2,Comercio,Media
+28,Licencia de Construcción,28,8,2,3,1,Obras,Media
+29,Certificado de Matrimonio,3,2,0,1,0,Registro Civil,Baja
+30,Regularización de Propiedad,45,10,2,3,2,Catastro,Media
+31,Permiso de Funcionamiento,25,8,3,4,3,Comercio,Alta
+32,Licencia de Construcción,50,12,5,5,4,Obras,Alta
+33,Certificado de Residencia,1,1,0,1,0,Registro Civil,Baja
+34,Licencia de Demolición,15,5,0,2,0,Obras,Baja
+35,Permiso de Espectáculo,7,3,0,1,0,Comercio,Baja
+36,Regularización de Propiedad,80,14,6,5,5,Catastro,Alta
+37,Certificado de No Adeudo,8,3,1,2,1,Rentas,Media
+38,Licencia de Construcción,22,7,1,2,1,Obras,Media
+39,Permiso de Funcionamiento,10,4,0,1,0,Comercio,Baja
+40,Certificado de Matrimonio,6,3,1,2,1,Registro Civil,Media
+41,Licencia de Demolición,35,10,4,5,3,Obras,Alta
+42,Regularización de Propiedad,55,12,4,4,3,Catastro,Alta
+43,Permiso de Espectáculo,20,6,2,4,2,Comercio,Alta
+44,Certificado de Residencia,4,2,1,2,0,Registro Civil,Baja
+45,Certificado de No Adeudo,12,4,1,3,1,Rentas,Media
+46,Licencia de Construcción,38,9,3,4,2,Obras,Alta
+47,Permiso de Funcionamiento,22,7,2,3,2,Comercio,Media
+48,Regularización de Propiedad,65,13,5,5,4,Catastro,Alta
+49,Licencia de Demolición,18,6,1,2,1,Obras,Media
+50,Certificado de Matrimonio,2,1,0,1,0,Registro Civil,Baja

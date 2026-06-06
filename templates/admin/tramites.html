@@ -1,0 +1,96 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Trámites - Admin{% endblock %}
+{% block page_title %}📋 Gestión de Trámites{% endblock %}
+{% block content %}
+
+<!-- Filters -->
+<div class="card filter-card">
+    <form method="GET" action="{{ url_for('admin_tramites') }}" class="filter-form">
+        <div class="filter-grid">
+            <div class="form-group">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-input">
+                    <option value="">Todos</option>
+                    {% for e in ['Recibido','En revisión','Observado','Aprobado','Rechazado'] %}
+                    <option value="{{ e }}" {% if filtros.estado == e %}selected{% endif %}>{{ e }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Prioridad ML</label>
+                <select name="prioridad" class="form-input">
+                    <option value="">Todas</option>
+                    {% for p in ['Alta','Media','Baja'] %}
+                    <option value="{{ p }}" {% if filtros.prioridad == p %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Tipo de Trámite</label>
+                <select name="tipo" class="form-input">
+                    <option value="">Todos</option>
+                    {% for t in tipos %}
+                    <option value="{{ t.id }}" {% if filtros.tipo == t.id|string %}selected{% endif %}>{{ t.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Desde</label>
+                <input type="date" name="fecha_desde" class="form-input" value="{{ filtros.fecha_desde }}">
+            </div>
+        </div>
+        <div style="display:flex;gap:.5rem;margin-top:.5rem">
+            <button type="submit" class="btn btn-primary">🔍 Filtrar</button>
+            <a href="{{ url_for('admin_tramites') }}" class="btn btn-outline">✕ Limpiar</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Listado ({{ tramites|length }} resultados)</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Ciudadano</th>
+                    <th>Tipo de Trámite</th>
+                    <th>Estado</th>
+                    <th>Prioridad ML</th>
+                    <th>Urgencia</th>
+                    <th>Fecha</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tramites %}
+                <tr>
+                    <td><code>{{ t.codigo }}</code></td>
+                    <td>
+                        <div class="cell-user">
+                            <div class="mini-avatar">{{ t.solicitante.nombres[0] }}</div>
+                            {{ t.solicitante.nombre_completo }}
+                        </div>
+                    </td>
+                    <td>{{ t.tipo.nombre }}</td>
+                    <td><span class="badge-estado badge-{{ t.estado|lower|replace(' ', '-') }}">{{ t.estado }}</span></td>
+                    <td><span class="badge-prioridad badge-{{ t.prioridad|lower }}">{{ t.prioridad }}</span></td>
+                    <td>
+                        <div class="urgencia-bar">
+                            <div class="urgencia-fill" style="width:{{ t.nivel_urgencia * 20 }}%;background:{% if t.nivel_urgencia >= 4 %}#dc3545{% elif t.nivel_urgencia >= 3 %}#fd7e14{% else %}#28a745{% endif %}"></div>
+                        </div>
+                        {{ t.nivel_urgencia }}/5
+                    </td>
+                    <td>{{ t.fecha_creacion|fecha_corta }}</td>
+                    <td><a href="{{ url_for('admin_detalle_tramite', tramite_id=t.id) }}" class="btn btn-sm btn-primary">Revisar</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="empty-state">No se encontraron trámites con los filtros seleccionados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

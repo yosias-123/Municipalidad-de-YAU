@@ -1,0 +1,62 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Dashboard - Admin{% endblock %}
+{% block page_title %}📊 Dashboard General{% endblock %}
+{% block content %}
+
+{% if alertas %}
+<div class="alert-banner">
+  ⚠️ <strong>{{ alertas|length }} trámite(s) de ALTA prioridad</strong> pendientes de revisión.
+  <a href="{{ url_for('admin_tramites', prioridad='Alta', estado='Recibido') }}">Ver ahora →</a>
+</div>
+{% endif %}
+
+<div class="stats-grid">
+  <div class="stat-card stat-total"><div class="stat-icon">📁</div><div class="stat-info"><span class="stat-number">{{ stats.total }}</span><span class="stat-label">Total Trámites</span></div></div>
+  <div class="stat-card stat-pending"><div class="stat-icon">⏳</div><div class="stat-info"><span class="stat-number">{{ stats.pendientes }}</span><span class="stat-label">Pendientes</span></div></div>
+  <div class="stat-card stat-approved"><div class="stat-icon">✅</div><div class="stat-info"><span class="stat-number">{{ stats.aprobados }}</span><span class="stat-label">Aprobados</span></div></div>
+  <div class="stat-card stat-rejected"><div class="stat-icon">❌</div><div class="stat-info"><span class="stat-number">{{ stats.rechazados }}</span><span class="stat-label">Rechazados</span></div></div>
+  <div class="stat-card stat-high"><div class="stat-icon">🔴</div><div class="stat-info"><span class="stat-number">{{ stats.alta_prioridad }}</span><span class="stat-label">Alta Prioridad</span></div></div>
+  <div class="stat-card stat-observed"><div class="stat-icon">📎</div><div class="stat-info"><span class="stat-number">{{ stats.docs_pendientes }}</span><span class="stat-label">Docs. Pendientes</span></div></div>
+</div>
+
+<div class="ml-info-card">
+  <div class="ml-badge">🤖 IA</div>
+  <div>
+    <strong>Sistema de Priorización ML activo + Gestión Documental</strong>
+    <p>Trámites clasificados automáticamente por Random Forest. Documentos revisados manualmente por el equipo municipal.
+    <a href="{{ url_for('admin_documentos') }}" style="color:#5b21b6;font-weight:600">→ Ir al panel documental</a></p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>📋 Trámites Recientes</h3>
+    <a href="{{ url_for('admin_tramites') }}" class="btn btn-sm btn-outline">Ver todos</a>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr><th>Código</th><th>Ciudadano</th><th>Tipo</th><th>Estado</th><th>Prioridad ML</th><th>Docs.</th><th>Fecha</th><th>Acción</th></tr>
+      </thead>
+      <tbody>
+        {% for t in tramites_recientes %}
+        <tr>
+          <td><code>{{ t.codigo }}</code></td>
+          <td>{{ t.solicitante.nombre_completo }}</td>
+          <td>{{ t.tipo.nombre }}</td>
+          <td><span class="badge-estado badge-{{ t.estado|lower|replace(' ','-') }}">{{ t.estado }}</span></td>
+          <td><span class="badge-prioridad badge-{{ t.prioridad|lower }}">{{ t.prioridad }}</span></td>
+          <td>
+            <span class="badge-count">{{ t.documentos|length }}</span>
+            {% set pend = t.documentos|selectattr('estado_documento','eq','Pendiente')|list|length %}
+            {% if pend > 0 %}<span class="badge-count" style="background:#fef3c7;color:#d97706">{{ pend }}⏳</span>{% endif %}
+          </td>
+          <td>{{ t.fecha_creacion|fecha_corta }}</td>
+          <td><a href="{{ url_for('admin_detalle_tramite', tramite_id=t.id) }}" class="btn btn-sm btn-primary">Revisar</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

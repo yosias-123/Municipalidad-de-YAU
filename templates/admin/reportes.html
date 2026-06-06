@@ -1,0 +1,95 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Reportes - Admin{% endblock %}
+{% block page_title %}📈 Reportes y Estadísticas{% endblock %}
+{% block content %}
+
+<div class="report-grid">
+    <div class="card">
+        <div class="card-header"><h3>📊 Trámites por Estado</h3></div>
+        <div class="report-table-wrap">
+            <table class="data-table">
+                <thead><tr><th>Estado</th><th>Total</th><th>Porcentaje</th></tr></thead>
+                <tbody>
+                    {% set total_t = namespace(v=0) %}
+                    {% for row in por_estado %}{% set total_t.v = total_t.v + row[1] %}{% endfor %}
+                    {% for estado, total in por_estado %}
+                    <tr>
+                        <td><span class="badge-estado badge-{{ estado|lower|replace(' ', '-') }}">{{ estado }}</span></td>
+                        <td><strong>{{ total }}</strong></td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:{% if total_t.v > 0 %}{{ (total/total_t.v*100)|int }}{% else %}0{% endif %}%"></div>
+                            </div>
+                            {% if total_t.v > 0 %}{{ (total/total_t.v*100)|round(1) }}%{% else %}0%{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>🤖 Distribución ML de Prioridad</h3></div>
+        <div class="report-table-wrap">
+            <table class="data-table">
+                <thead><tr><th>Prioridad</th><th>Total</th><th>Porcentaje</th></tr></thead>
+                <tbody>
+                    {% set total_p = namespace(v=0) %}
+                    {% for row in por_prioridad %}{% set total_p.v = total_p.v + row[1] %}{% endfor %}
+                    {% for prioridad, total in por_prioridad %}
+                    <tr>
+                        <td><span class="badge-prioridad badge-{{ prioridad|lower }}">{{ prioridad }}</span></td>
+                        <td><strong>{{ total }}</strong></td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill pf-{{ prioridad|lower }}" style="width:{% if total_p.v > 0 %}{{ (total/total_p.v*100)|int }}{% else %}0{% endif %}%"></div>
+                            </div>
+                            {% if total_p.v > 0 %}{{ (total/total_p.v*100)|round(1) }}%{% else %}0%{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card report-full">
+        <div class="card-header"><h3>🗂️ Trámites por Tipo</h3></div>
+        <div class="report-table-wrap">
+            <table class="data-table">
+                <thead><tr><th>Tipo de Trámite</th><th>Total Solicitudes</th></tr></thead>
+                <tbody>
+                    {% for nombre, total in por_tipo %}
+                    <tr>
+                        <td>{{ nombre }}</td>
+                        <td><span class="badge-count">{{ total }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="2" class="empty-state">Sin datos.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+    <div class="card-header"><h3>🤖 Explicación del Modelo ML</h3></div>
+    <div class="card-body">
+        <div class="ml-explanation-full">
+            <h4>¿Cómo funciona el modelo de priorización?</h4>
+            <p>El sistema utiliza un <strong>Random Forest Classifier</strong> entrenado con datos históricos de trámites municipales.</p>
+            <div class="ml-features">
+                <div class="ml-feature-item"><span>📌</span> <strong>Tipo de trámite:</strong> Categoría del trámite solicitado</div>
+                <div class="ml-feature-item"><span>⏱️</span> <strong>Tiempo estimado:</strong> Días promedio de resolución</div>
+                <div class="ml-feature-item"><span>📄</span> <strong>Cantidad de documentos:</strong> Número de documentos necesarios</div>
+                <div class="ml-feature-item"><span>📊</span> <strong>Historial de retrasos:</strong> Retrasos anteriores del tipo</div>
+                <div class="ml-feature-item"><span>🔔</span> <strong>Nivel de urgencia:</strong> Urgencia declarada por el ciudadano (1–5)</div>
+                <div class="ml-feature-item"><span>🏢</span> <strong>Área responsable:</strong> Departamento que atiende el trámite</div>
+            </div>
+            <p><strong>Clases de salida:</strong> <span class="badge-alta">Alta</span> <span class="badge-media">Media</span> <span class="badge-baja">Baja</span> prioridad</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

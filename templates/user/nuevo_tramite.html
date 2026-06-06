@@ -1,0 +1,183 @@
+{% extends 'user/base_user.html' %}
+{% block title %}Nuevo Trámite - Municipalidad Yau{% endblock %}
+{% block content %}
+
+<div class="page-header-row">
+  <h2>➕ Registrar Nuevo Trámite</h2>
+</div>
+
+<div class="form-layout">
+  <div class="card form-card">
+    <div class="card-header"><h3>📝 Datos del Trámite</h3></div>
+    <form method="POST" enctype="multipart/form-data" id="tramiteForm">
+      <div class="card-body">
+
+        <div class="form-group">
+          <label class="form-label">Tipo de Trámite *</label>
+          <select name="tipo_tramite_id" id="tipoSelect" class="form-input" required onchange="cargarInfoTipo(this.value)">
+            <option value="">-- Selecciona un tipo --</option>
+            {% for tipo in tipos %}
+            <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div id="tipoInfo" class="tipo-info-box" style="display:none">
+          <div class="tipo-info-grid">
+            <div><span>📋 Área:</span> <strong id="infoArea">-</strong></div>
+            <div><span>⏱️ Tiempo:</span> <strong id="infoTiempo">-</strong></div>
+            <div><span>📄 Docs req.:</span> <strong id="infoDocs">-</strong></div>
+          </div>
+          <p id="infoDesc" style="margin:.5rem 0 0;color:#555;font-size:.85rem"></p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Descripción de la Solicitud *</label>
+          <textarea name="descripcion" class="form-input" rows="4" required
+            placeholder="Describe detalladamente tu solicitud y el motivo del trámite..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nivel de Urgencia *</label>
+          <div class="urgency-selector">
+            {% for i in range(1,6) %}
+            <label class="urgency-option">
+              <input type="radio" name="nivel_urgencia" value="{{ i }}" {% if i==1 %}checked{% endif %}>
+              <span class="urgency-btn">{{ i }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div class="urgency-labels"><span>Muy Baja</span><span style="margin-left:auto">Muy Alta</span></div>
+        </div>
+
+        <!-- ═══ ZONA DE UPLOAD DE DOCUMENTOS ═══ -->
+        <div class="form-group">
+          <label class="form-label">Documentos a adjuntar *</label>
+          <div class="upload-zone" id="uploadZone" ondragover="onDragOver(event)" ondrop="onDrop(event)" ondragleave="onDragLeave(event)">
+            <div class="upload-zone-inner">
+              <div style="font-size:2.5rem">📂</div>
+              <p><strong>Arrastra archivos aquí</strong> o haz clic para seleccionar</p>
+              <p style="font-size:.8rem;color:var(--gray-500)">Formatos: {{ ext_permitidas }} · Máx. {{ tamano_max_mb }} MB por archivo</p>
+              <input type="file" name="documentos[]" id="fileInput" multiple
+                     accept=".pdf,.docx,.doc,.jpg,.jpeg,.png"
+                     onchange="mostrarArchivos(this.files)" style="display:none">
+              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('fileInput').click()">
+                Seleccionar archivos
+              </button>
+            </div>
+          </div>
+          <div id="listaArchivos" class="archivos-preview" style="display:none"></div>
+        </div>
+
+        <div class="ml-preview">
+          <div class="ml-preview-icon">🤖</div>
+          <div>
+            <strong>Priorización automática con IA</strong>
+            <p>Al enviar, el modelo Machine Learning analiza el trámite y asigna prioridad Alta, Media o Baja automáticamente.</p>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top:1rem" id="btnEnviar">
+          📤 Enviar Solicitud
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Panel lateral -->
+  <div class="form-side">
+    <div class="card">
+      <div class="card-header"><h4>ℹ️ Información</h4></div>
+      <div class="card-body">
+        <p>Al enviar tu solicitud:</p>
+        <ul class="info-list">
+          <li>✅ Recibirás un código único de seguimiento</li>
+          <li>🤖 La IA asignará una prioridad automáticamente</li>
+          <li>📎 Tus documentos quedarán registrados</li>
+          <li>🔔 Recibirás notificaciones de cada cambio</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="card-header"><h4>📄 Formatos permitidos</h4></div>
+      <div class="card-body">
+        <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+          {% for ext in ['PDF','DOCX','JPG','JPEG','PNG'] %}
+          <span class="doc-type-badge dt-{{ ext|lower }}">{{ ext }}</span>
+          {% endfor %}
+        </div>
+        <p style="font-size:.82rem;color:var(--gray-500);margin-top:.75rem">Tamaño máximo: {{ tamano_max_mb }} MB por archivo.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="card-header"><h4>📌 Estados del trámite</h4></div>
+      <div class="card-body">
+        <div class="status-guide">
+          <span class="badge-estado badge-recibido">Recibido</span> Solicitud registrada
+          <span class="badge-estado badge-en-revisión">En revisión</span> Siendo evaluado
+          <span class="badge-estado badge-observado">Observado</span> Requiere correcciones
+          <span class="badge-estado badge-aprobado">Aprobado</span> Trámite exitoso
+          <span class="badge-estado badge-rechazado">Rechazado</span> No procede
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function cargarInfoTipo(id) {
+  const box = document.getElementById('tipoInfo');
+  if (!id) { box.style.display='none'; return; }
+  fetch('/api/tipo-tramite/' + id)
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('infoArea').textContent = d.area_responsable;
+      document.getElementById('infoTiempo').textContent = d.tiempo_estimado_dias + ' días';
+      document.getElementById('infoDocs').textContent = d.documentos_requeridos;
+      document.getElementById('infoDesc').textContent = d.descripcion;
+      box.style.display = 'block';
+    });
+}
+
+function mostrarArchivos(files) {
+  const lista = document.getElementById('listaArchivos');
+  if (!files || files.length === 0) { lista.style.display='none'; return; }
+  let html = '<div class="archivos-lista">';
+  for (let f of files) {
+    const ext = f.name.split('.').pop().toLowerCase();
+    const iconos = {pdf:'📄',docx:'📝',doc:'📝',jpg:'🖼️',jpeg:'🖼️',png:'🖼️'};
+    const icono = iconos[ext] || '📎';
+    const kb = f.size < 1024*1024 ? Math.round(f.size/1024)+' KB' : (f.size/(1024*1024)).toFixed(1)+' MB';
+    html += `<div class="archivo-item"><span>${icono}</span><span class="archivo-nombre">${f.name}</span><span class="archivo-size">${kb}</span></div>`;
+  }
+  html += '</div>';
+  lista.innerHTML = html;
+  lista.style.display = 'block';
+}
+
+// Drag & drop
+function onDragOver(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('drag-over'); }
+function onDragLeave(e) { document.getElementById('uploadZone').classList.remove('drag-over'); }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag-over');
+  const input = document.getElementById('fileInput');
+  const dt = e.dataTransfer;
+  // Crear DataTransfer para asignar al input
+  try {
+    const transfer = new DataTransfer();
+    for (let f of dt.files) transfer.items.add(f);
+    input.files = transfer.files;
+    mostrarArchivos(input.files);
+  } catch(err) { mostrarArchivos(dt.files); }
+}
+
+// Prevenir envío doble
+document.getElementById('tramiteForm').addEventListener('submit', function() {
+  document.getElementById('btnEnviar').disabled = true;
+  document.getElementById('btnEnviar').textContent = '⏳ Enviando...';
+});
+</script>
+{% endblock %}

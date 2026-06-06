@@ -1,0 +1,49 @@
+{% extends 'user/base_user.html' %}
+{% block title %}Mis Trámites - Municipalidad Yau{% endblock %}
+{% block content %}
+
+<div class="page-header-row">
+    <h2>📋 Mis Trámites</h2>
+    <a href="{{ url_for('nuevo_tramite') }}" class="btn btn-primary">➕ Nuevo Trámite</a>
+</div>
+
+{% if tramites %}
+<div class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Prioridad IA</th>
+                    <th>Fecha</th>
+                    <th>Actualización</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tramites %}
+                <tr>
+                    <td><code>{{ t.codigo }}</code></td>
+                    <td>{{ t.tipo.nombre }}</td>
+                    <td><span class="badge-estado badge-{{ t.estado|lower|replace(' ', '-') }}">{{ t.estado }}</span></td>
+                    <td><span class="badge-prioridad badge-{{ t.prioridad|lower }}">{{ t.prioridad }}</span></td>
+                    <td>{{ t.fecha_creacion|fecha_corta }}</td>
+                    <td>{{ t.fecha_actualizacion|fecha_corta }}</td>
+                    <td><a href="{{ url_for('ciudadano_detalle_tramite', tramite_id=t.id) }}" class="btn btn-sm btn-primary">Ver</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state-card">
+    <div style="font-size:3rem">📭</div>
+    <p>No tienes trámites registrados aún.</p>
+    <a href="{{ url_for('nuevo_tramite') }}" class="btn btn-primary">Registrar primer trámite</a>
+</div>
+{% endif %}
+
+{% endblock %}

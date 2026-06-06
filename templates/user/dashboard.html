@@ -1,0 +1,80 @@
+{% extends 'user/base_user.html' %}
+{% block title %}Mi Panel - Municipalidad Yau{% endblock %}
+{% block content %}
+
+<div class="page-hero">
+    <div>
+        <h2>Bienvenido/a, {{ current_user.nombres }} 👋</h2>
+        <p>Gestiona tus trámites municipales de forma rápida y sencilla.</p>
+    </div>
+    <a href="{{ url_for('nuevo_tramite') }}" class="btn btn-primary btn-lg">➕ Nuevo Trámite</a>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid-user">
+    <div class="stat-card-user">
+        <span class="stat-num">{{ stats.total }}</span>
+        <span class="stat-lbl">Total</span>
+    </div>
+    <div class="stat-card-user sc-yellow">
+        <span class="stat-num">{{ stats.pendientes }}</span>
+        <span class="stat-lbl">Pendientes</span>
+    </div>
+    <div class="stat-card-user sc-green">
+        <span class="stat-num">{{ stats.aprobados }}</span>
+        <span class="stat-lbl">Aprobados</span>
+    </div>
+    <div class="stat-card-user sc-red">
+        <span class="stat-num">{{ stats.rechazados }}</span>
+        <span class="stat-lbl">Rechazados</span>
+    </div>
+</div>
+
+<!-- Recent tramites -->
+<div class="card">
+    <div class="card-header">
+        <h3>📋 Mis últimos trámites</h3>
+        <a href="{{ url_for('ciudadano_tramites') }}" class="btn btn-sm btn-outline">Ver todos</a>
+    </div>
+    {% if tramites %}
+    <div class="tramite-list">
+        {% for t in tramites %}
+        <div class="tramite-item">
+            <div class="tramite-left">
+                <div class="tramite-code">{{ t.codigo }}</div>
+                <div class="tramite-type">{{ t.tipo.nombre }}</div>
+                <div class="tramite-desc">{{ t.descripcion[:80] }}{% if t.descripcion|length > 80 %}...{% endif %}</div>
+            </div>
+            <div class="tramite-right">
+                <span class="badge-estado badge-{{ t.estado|lower|replace(' ', '-') }}">{{ t.estado }}</span>
+                <span class="badge-prioridad badge-{{ t.prioridad|lower }}">🤖 {{ t.prioridad }}</span>
+                <span class="tramite-date">{{ t.fecha_creacion|fecha_corta }}</span>
+                <a href="{{ url_for('ciudadano_detalle_tramite', tramite_id=t.id) }}" class="btn btn-sm btn-outline">Ver detalle</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state-card">
+        <div style="font-size:3rem">📭</div>
+        <p>Aún no tienes trámites registrados.</p>
+        <a href="{{ url_for('nuevo_tramite') }}" class="btn btn-primary">Registrar primer trámite</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Info card -->
+<div class="info-flow-card">
+    <h4>🔄 ¿Cómo funciona?</h4>
+    <div class="flow-steps">
+        <div class="flow-step"><span class="step-num">1</span><span>Registra tu trámite</span></div>
+        <span class="step-arrow">→</span>
+        <div class="flow-step"><span class="step-num">2</span><span>La IA asigna prioridad</span></div>
+        <span class="step-arrow">→</span>
+        <div class="flow-step"><span class="step-num">3</span><span>El municipio revisa</span></div>
+        <span class="step-arrow">→</span>
+        <div class="flow-step"><span class="step-num">4</span><span>Recibes notificación</span></div>
+    </div>
+</div>
+
+{% endblock %}

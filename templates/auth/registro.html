@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Registro Ciudadano - Municipalidad Yau{% endblock %}
+{% block body %}
+<div class="auth-wrapper">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-header">
+            <div class="auth-logo">
+                <div class="logo-icon">🏛️</div>
+                <div>
+                    <h1>Municipalidad</h1>
+                    <span>Provincial de Yau</span>
+                </div>
+            </div>
+            <p class="auth-subtitle">Registro de Nuevo Ciudadano</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('registro') }}">
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label">Nombres *</label>
+                    <input type="text" name="nombres" class="form-input" placeholder="Ej: Juan Carlos" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Apellidos *</label>
+                    <input type="text" name="apellidos" class="form-input" placeholder="Ej: Quispe Torres" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">DNI (8 dígitos) *</label>
+                    <input type="text" name="dni" class="form-input" placeholder="12345678" maxlength="8" pattern="[0-9]{8}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Teléfono</label>
+                    <input type="text" name="telefono" class="form-input" placeholder="987654321">
+                </div>
+                <div class="form-group form-span-2">
+                    <label class="form-label">Correo Electrónico *</label>
+                    <input type="email" name="email" class="form-input" placeholder="tu@correo.com" required>
+                </div>
+                <div class="form-group form-span-2">
+                    <label class="form-label">Dirección</label>
+                    <input type="text" name="direccion" class="form-input" placeholder="Av. Principal 123, Yau">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contraseña *</label>
+                    <input type="password" name="password" class="form-input" placeholder="Mínimo 6 caracteres" minlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirmar Contraseña *</label>
+                    <input type="password" name="password2" class="form-input" placeholder="Repite tu contraseña" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" style="margin-top:1rem">Crear Cuenta</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

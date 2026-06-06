@@ -1,0 +1,60 @@
+{% extends 'user/base_user.html' %}
+{% block title %}Mis Documentos - Municipalidad Yau{% endblock %}
+{% block content %}
+
+<div class="page-header-row">
+  <h2>📎 Mis Documentos</h2>
+</div>
+
+{% if tramites %}
+  {% for tramite in tramites %}
+  {% if tramite.documentos %}
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-header">
+      <div>
+        <a href="{{ url_for('ciudadano_detalle_tramite', tramite_id=tramite.id) }}" style="color:var(--primary);font-weight:700"><code>{{ tramite.codigo }}</code></a>
+        <span style="margin-left:.75rem;font-size:.875rem;color:var(--gray-600)">{{ tramite.tipo.nombre }}</span>
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <span class="badge-estado badge-{{ tramite.estado|lower|replace(' ','-') }}">{{ tramite.estado }}</span>
+        <span class="badge-count">{{ tramite.documentos|length }} doc(s)</span>
+      </div>
+    </div>
+    <div class="doc-gestion-list">
+      {% for doc in tramite.documentos %}
+      <div class="doc-gestion-item">
+        <div class="doc-gestion-left">
+          <span class="doc-icon-lg">{{ doc.icono }}</span>
+          <div>
+            <div class="doc-nombre">{{ doc.nombre_original }}</div>
+            <div class="doc-meta">
+              <span class="doc-type-badge dt-{{ doc.tipo_archivo }}">{{ doc.tipo_archivo|upper }}</span>
+              <span>{{ doc.tamano_archivo|bytes_legibles }}</span>
+              <span>{{ doc.fecha_subida|fecha_corta }}</span>
+            </div>
+            {% if doc.observacion %}
+            <div class="doc-obs-note">💬 {{ doc.observacion }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="doc-gestion-right">
+          <span class="badge-doc-estado bde-{{ doc.estado_documento|lower }}">{{ doc.estado_documento }}</span>
+          {% if not doc.simulado %}
+          <a href="{{ url_for('ciudadano_descargar_documento', doc_id=doc.id) }}" class="btn btn-sm btn-outline" style="margin-top:.4rem">⬇️ Descargar</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% endfor %}
+{% else %}
+<div class="empty-state-card">
+  <div style="font-size:3rem">📭</div>
+  <p>No tienes documentos registrados aún.</p>
+  <a href="{{ url_for('nuevo_tramite') }}" class="btn btn-primary">Registrar primer trámite</a>
+</div>
+{% endif %}
+
+{% endblock %}
